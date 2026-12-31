@@ -87,31 +87,36 @@ def compare_scans(domain):
         print("SSL expiry information unavailable.")
 
         # SECURITY HEADER COMPARISON
-    old_headers = previous["headers"]["headers"]
-    new_headers = latest["headers"]["headers"]
+    old_headers = previous["headers"].get("headers")
+    new_headers = latest["headers"].get("headers")
 
     print("\nSECURITY HEADER CHANGES")
 
-    for header in old_headers:
+    if old_headers is not None and new_headers is not None:
 
-        old_status = old_headers[header]
-        new_status = new_headers[header]
+        for header in old_headers:
 
-        if old_status == new_status:
-            continue
+            old_status = old_headers[header]
+            new_status = new_headers[header]
 
-        print("\n", header)
+            if old_status == new_status:
+                continue
 
-        if old_status == "missing" and new_status == "present":
-            print("IMPROVEMENT: Security header added!")
+            print("\n", header)
 
-        elif old_status == "present" and new_status == "missing":
-            print("WARNING: Security header removed!")
+            if old_status == "missing" and new_status == "present":
+                print("IMPROVEMENT: Security header added!")
 
-        else:
-            print("Header status changed.")
+            elif old_status == "present" and new_status == "missing":
+                print("WARNING: Security header removed!")
 
-        print("Previous:", old_status)
-        print("Current:", new_status)
+            else:
+                print("Header status changed.")
+
+            print("Previous:", old_status)
+            print("Current:", new_status)
+
+    else:
+        print("Security header information unavailable.")
 
     print("\n=====================================")
