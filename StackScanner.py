@@ -2,6 +2,8 @@
 from datetime import datetime
 import json
 import os
+import re
+from urllib.parse import urlsplit
 
 from scanner.history import display_scan_history
 from scanner.website import check_website
@@ -11,13 +13,27 @@ from scanner.headers import check_headers
 from scanner.compare import compare_scans
 
 
+def normalize_domain(value):
+
+    value = value.strip()
+    # Prepend "//" so a bare "host[:port]" parses as the authority, not a path.
+    if not re.match(r"[a-z][a-z0-9+.-]*://|//", value, re.IGNORECASE):
+        value = "//" + value
+    # The scanners only do https/443, so keep just the host (drop userinfo, port, path).
+    try:
+        return urlsplit(value).hostname or ""
+    except ValueError:
+        # Malformed URL (e.g. "https://[::1"); let the empty-domain path handle it.
+        return ""
+
+
 def scan_website():
 
     print("=" * 45)
     print("       SENTINELSTACK SECURITY SCANNER")
     print("=" * 45)
 
-    domain = input("\nEnter website domain: ").strip()
+    domain = normalize_domain(input("\nEnter website domain: "))
 
     if not domain:
         print("Please enter a domain.")
@@ -122,7 +138,7 @@ def main():
             display_scan_history()
 
         elif choice == "3":
-            domain = input("\nEnter website domain to compare: ").strip()
+            domain = normalize_domain(input("\nEnter website domain to compare: "))
             compare_scans(domain)
 
         elif choice == "4":
